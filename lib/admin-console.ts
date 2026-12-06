@@ -120,7 +120,7 @@ export type PagamentoAdmin = PagamentoAssinatura & { empresa: string; enviado_po
 export type DadosAssinaturas = {
   config: ConfigCobranca;
   ligada: boolean;
-  /** Pix de exemplo (o identificador muda por empresa). */
+  /** Pix de exemplo (o mesmo que as empresas veem, só o valor muda com o plano). */
   exemplo: { copiaECola: string; qrSvg: string } | null;
   empresas: EmpresaAssinatura[];
   pagamentos: PagamentoAdmin[];
@@ -138,7 +138,7 @@ export const carregarAssinaturas = cache(async (): Promise<Dados<DadosAssinatura
       configCobranca(),
     ]);
     if (lista.erro) return { dados: null, erro: lista.erro };
-    const exemplo = await pixDaEmpresa("00000000-0000-0000-0000-000000000000", config).catch(() => null);
+    const exemplo = await pixDaEmpresa(config).catch(() => null);
     return {
       dados: {
         config,

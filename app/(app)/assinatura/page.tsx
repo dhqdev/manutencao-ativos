@@ -31,7 +31,7 @@ export default async function AssinaturaPage() {
   const db = await createClient();
 
   const [pix, { data: pagamentos }] = await Promise.all([
-    pixDaEmpresa(orgId, undefined, assinatura?.ciclo_meses ?? 1).catch((e) => {
+    pixDaEmpresa(undefined, assinatura?.ciclo_meses ?? 1).catch((e) => {
       console.error("[assinatura] Pix", e);
       return null;
     }),

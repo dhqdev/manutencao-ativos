@@ -130,7 +130,9 @@ export async function salvarAlgo(fd: FormData): Promise<Resultado> {
 - **Assinatura (pedido do dono em 24/11/2026)**: seção **Assinaturas** do
   console (`components/admin/assinaturas.tsx`) e tela `/assinatura` da
   empresa. Pix copia e cola + QR montados no servidor por `lib/pix.ts` (BR
-  Code estático, CRC16; teste com o exemplo do Banco Central) e
+  Code estático, CRC16; teste com o exemplo do Banco Central; txid **sempre
+  `***`**: txid próprio em QR estático faz o banco de quem recebe, como o
+  Inter, recusar com "conta de destino indisponível", 06/12/2026) e
   `lib/assinatura-servidor.ts` (QR em SVG pelo `qrcode`). Bloqueio:
   `getContexto()` redireciona para `/assinatura` quando
   `assinatura.estado === "bloqueada"` (menos no "Entrar como"). O layout do
@@ -147,7 +149,7 @@ export async function salvarAlgo(fd: FormData): Promise<Resultado> {
   dia ou adiantado, +1 plano do vencimento; atrasado sem dia fixo, +1 plano
   do dia do pagamento). **Plano e dia** por empresa (pedido do dono):
   `assinaturas.ciclo_meses` (1, 3, 6, 12; Pix e comprovante = valor mensal ×
-  meses, `pixDaEmpresa(org, config, meses)`) e `dia_vencimento` (todo dia N:
+  meses, `pixDaEmpresa(config, meses)`) e `dia_vencimento` (todo dia N:
   `assinatura_no_dia` no banco e `dataNoDia` na tela fazem a mesma conta;
   mudou uma, mude a outra e o teste). Na tela do superadmin, escolher o dia
   (ou uma data com dia fixo) usa `vencimentoNoDia`: dia N do **mesmo mês** da

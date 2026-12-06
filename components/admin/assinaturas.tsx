@@ -867,7 +867,7 @@ function CartaoCobranca({ dados }: { dados: DadosAssinaturas }) {
       {dados.exemplo && (
         <div className="border-t border-slate-200 px-4 py-4 sm:px-5">
           <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-            <QrCode className="h-3.5 w-3.5" aria-hidden /> Como o cliente vê (o identificador no fim muda de empresa para empresa)
+            <QrCode className="h-3.5 w-3.5" aria-hidden /> Como o cliente vê (só o valor muda com o plano da empresa)
           </p>
           <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
             <div

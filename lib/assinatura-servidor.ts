@@ -54,10 +54,10 @@ export function qrSvg(texto: string) {
 }
 
 /**
- * Pix desta empresa: o identificador (aparece no extrato) leva o começo do id
- * dela. `meses` = plano da empresa (trimestral cobra 3 × o valor mensal).
+ * Pix desta empresa (o mesmo código para todas: txid "***", veja lib/pix.ts;
+ * quem pagou se identifica pelo comprovante). `meses` = plano da empresa (trimestral cobra 3 × o valor mensal).
  */
-export async function pixDaEmpresa(orgId: string, config?: ConfigCobranca, meses = 1): Promise<PixPronto | null> {
+export async function pixDaEmpresa(config?: ConfigCobranca, meses = 1): Promise<PixPronto | null> {
   const c = config ?? (await configCobranca());
   if (!cobrancaLigada(c)) return null;
   const valor = Math.round(c.valor * Math.max(1, meses) * 100) / 100;
@@ -68,7 +68,6 @@ export async function pixDaEmpresa(orgId: string, config?: ConfigCobranca, meses
     nome: c.nome!,
     cidade: c.cidade!,
     valor,
-    identificador: `MANUT${orgId.replace(/-/g, "").slice(0, 12)}`,
   });
   return { copiaECola, qrSvg: await qrSvg(copiaECola), valor, nome: c.nome!, chave: chave.chave, tipoChave: chave.tipo };
 }

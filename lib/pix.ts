@@ -15,8 +15,6 @@ export type DadosPix = {
   cidade: string;
   /** Em reais. Sem valor (ou 0), quem paga digita o valor no app do banco. */
   valor?: number | null;
-  /** Identificador que aparece no extrato de quem recebe (até 25 letras/números). */
-  identificador?: string | null;
   /** Mensagem curta para quem paga (vai junto da chave, opcional). */
   descricao?: string | null;
 };
@@ -127,7 +125,12 @@ export function montarPix(dados: DadosPix) {
   const cidade = textoPix(dados.cidade, 15);
   if (!cidade) throw new Error("Informe a cidade de quem recebe o Pix.");
 
-  const identificador = String(dados.identificador ?? "").replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "***";
+  // txid sempre "***" (QR estático sem identificador). Um txid próprio que o
+  // banco de quem recebe não conhece (só existe se foi criado pela API Pix
+  // dele) faz o Inter, Itaú e outros recusarem o pagamento com "conta de
+  // destino indisponível" / "rejeitado pelo PSP do recebedor", mesmo com a
+  // chave certa. Quem pagou se identifica pelo comprovante anexado.
+  const identificador = "***";
   // A conta (chave + descrição) não pode passar de 99 caracteres.
   const folga = 99 - campo("00", "br.gov.bcb.pix").length - campo("01", chave.chave).length - 4;
   const descricao = folga > 0 ? textoPix(dados.descricao ?? "", Math.min(folga, 72)) : "";

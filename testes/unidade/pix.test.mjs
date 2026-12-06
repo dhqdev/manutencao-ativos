@@ -15,12 +15,14 @@ test("Pix: confere com o exemplo do manual do BR Code (Banco Central)", () => {
   );
 });
 
-test("Pix: valor, identificador e CRC do próprio texto", () => {
-  const codigo = montarPix({ chave: "pix@Empresa.com.br", nome: "José da Silva", cidade: "São Paulo", valor: 99.9, identificador: "ASSIN-2026-12" });
+test("Pix: valor, txid *** e CRC do próprio texto", () => {
+  // txid próprio num QR estático faz o banco de quem recebe (Inter, Itaú...)
+  // recusar com "conta de destino indisponível": tem que ser sempre ***.
+  const codigo = montarPix({ chave: "pix@Empresa.com.br", nome: "José da Silva", cidade: "São Paulo", valor: 99.9 });
   assert.match(codigo, /0118pix@empresa\.com\.br/);
   assert.match(codigo, /540599\.90/);
   assert.match(codigo, /5913Jose da Silva6009Sao Paulo/);
-  assert.match(codigo, /62150511ASSIN202612/);
+  assert.match(codigo, /62070503\*\*\*6304/);
   assert.equal(codigo.slice(-4), crc16(codigo.slice(0, -4)));
 });
 
