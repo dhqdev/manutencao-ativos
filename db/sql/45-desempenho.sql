@@ -143,8 +143,9 @@ as $$
   );
 $$;
 
--- Busca global (Ctrl+K): até 6 ativos, manutenções, periódicas e pneus que
--- casam com o termo, numa ida só. Termo com menos de 2 letras não busca.
+-- Busca global (Ctrl+K): até 6 ativos, manutenções, periódicas, pneus e
+-- ferramentas que casam com o termo, numa ida só. Termo com menos de 2 letras
+-- não busca.
 create or replace function public.busca_global(p_org uuid, p_termo text)
 returns json
 language sql
@@ -188,6 +189,18 @@ as $$
         where par.t is not null and n.org_id = p_org
           and (n.numero_fogo ilike par.t or n.marca ilike par.t or n.modelo ilike par.t)
         order by n.numero_fogo limit 6
+      ) x), '[]'::json),
+    'ferramentas', coalesce((
+      select json_agg(x) from (
+        select f.id, f.codigo, f.nome, f.patrimonio, f.marca_modelo, f.localizacao
+        from public.ferramentas f, par
+        where par.t is not null and f.org_id = p_org
+          -- O código vai com zeros à esquerda, como sai na tela e no documento
+          -- (o greatest é porque o lpad corta o que passa do tamanho).
+          and (f.nome ilike par.t or f.patrimonio ilike par.t or f.marca_modelo ilike par.t
+               or f.localizacao ilike par.t
+               or lpad(f.codigo::text, greatest(4, length(f.codigo::text)), '0') ilike par.t)
+        order by f.nome, f.codigo limit 6
       ) x), '[]'::json)
   );
 $$;

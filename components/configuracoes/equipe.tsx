@@ -73,9 +73,11 @@ const CONVIDAVEIS: PapelMembro[] = ["gestor", "tecnico", "leitor"];
  */
 const PERMISSOES: { rotulo: string; papeis: PapelMembro[] }[] = [
   { rotulo: "Ver ativos, manutenções e relatórios", papeis: ORDEM_PAPEIS },
+  { rotulo: "Ver as ferramentas e gerar o inventário em PDF", papeis: ORDEM_PAPEIS },
   { rotulo: "Registrar manutenções e anexos", papeis: ["proprietario", "gestor", "tecnico"] },
   { rotulo: "Movimentar pneus no estoque", papeis: ["proprietario", "gestor", "tecnico"] },
   { rotulo: "Cadastrar e excluir ativos e planos", papeis: ["proprietario", "gestor"] },
+  { rotulo: "Cadastrar e excluir ferramentas", papeis: ["proprietario", "gestor"] },
   { rotulo: "Gerenciar a equipe e a empresa", papeis: ["proprietario", "gestor"] },
 ];
 

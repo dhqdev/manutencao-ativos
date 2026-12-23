@@ -20,7 +20,7 @@ export default async function AssistentePage() {
     <>
       <Cabecalho
         titulo="Assistente"
-        descricao={`Pergunte sobre os ativos, manutenções, planos e pneus de ${organizacao.nome}. Ele só consulta: não altera nada.`}
+        descricao={`Pergunte sobre os ativos, manutenções, planos, pneus e ferramentas de ${organizacao.nome}. Ele só consulta: não altera nada.`}
       />
       <EstadoVazio
         icone={<Sparkles className="h-5 w-5" />}

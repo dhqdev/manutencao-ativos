@@ -9,6 +9,13 @@ inteiro em servidor próprio: **PostgreSQL 17 + PostgREST + Traefik + Docker
 Swarm**, com autenticação, arquivos, backup e WhatsApp (Baileys) próprios —
 sem depender de Supabase, Vercel ou outro serviço externo.
 
+### Novidades (23/12/2026)
+
+- **Inventário de ferramentas da oficina**: cadastro das ferramentas com
+  patrimônio, quantidade, estado de conservação e localização, e documento em
+  PDF (A4) para imprimir, conferir e assinar à mão
+  ([detalhes](#inventário-de-ferramentas)).
+
 ### Novidades (24/11/2026)
 
 - **Mais rápido e com cara de ERP**: tabelas densas com cabeçalho fixo e
@@ -90,6 +97,7 @@ Todo o SQL fica em [`db/sql/`](db/sql/) e é aplicado pelo migrador:
 | `20-auth.sql` | Funções de login, sessão, senha e recuperação (só o servidor chama) |
 | `30-superadmin.sql` | Login do superadmin (vindo da stack) e funções `admin_*` do painel de administração |
 | `40-atualizacoes.sql` | `sistema_atualizacoes`: pedidos do botão **Atualizar** que o atualizador aplica |
+| `40-ferramentas.sql` | Inventário de ferramentas da oficina: itens, código automático por empresa e responsável pela oficina |
 | `45-desempenho.sql` | Índices compostos e totais calculados no banco (dashboard, histórico paginado, busca global) |
 | `50-validacoes.sql` | Travas de valores (negativos, cores) que valem para qualquer caminho de escrita |
 | `60-equipe.sql` | Último acesso e sessões abertas para a tela Equipe |
@@ -132,6 +140,7 @@ com as variáveis de `whatsapp/src/config.js`).
 | **Manutenções** | Periódicas em **quadro (kanban)** ou lista, com alertas de atraso/vencimento + histórico geral em tabela, com busca, filtros (tipo, categoria, ativo, período) e ordem que ficam no link, paginação e **Exportar CSV** (abre no Excel) |
 | **Calendário** | Mês a mês, com realizadas (verde), programadas (azul) e atrasadas (vermelho). Filtra por categoria e por situação |
 | **Estoque** | Pneus com número de fogo, medida, DOT, sulco, valor e situação (estoque, em uso, recapagem, descarte). Movimentações com veículo, posição e KM, e histórico de cada pneu |
+| **Ferramentas** | Inventário de ferramentas da oficina: código, nome, patrimônio, quantidade, marca/modelo, estado de conservação, localização e observações. Busca, filtros, ordem, **Exportar CSV** e **Gerar PDF** para imprimir e assinar ([detalhes](#inventário-de-ferramentas)) |
 | **Relatórios** | Filtra por período, uma ou mais categorias, ativo e tipo. Histórico com horímetro/KM e seção de pneus (gastos, movimentações, sulco baixo). Gera PDF e compartilha no WhatsApp |
 | **Assistente** | Chat com IA que responde em português sobre os dados da empresa ([detalhes](#assistente-de-ia)) |
 | **Assinatura** | Situação da mensalidade, QR do Pix, copia e cola e envio do comprovante ([detalhes](#assinatura-por-pix)) |
@@ -141,9 +150,9 @@ com as variáveis de `whatsapp/src/config.js`).
 ### Busca e atalhos de teclado
 
 **Ctrl+K** (⌘K no Mac) ou o botão **Buscar** do menu abre a busca global:
-ativos, manutenções, periódicas, pneus e telas da empresa aberta, e a ação
-"Registrar manutenção". Na busca, **?** mostra todos os atalhos: **/** vai para
-a busca da tela, **N** abre o cadastro novo da tela (manutenção, ativo, pneu),
+ativos, manutenções, periódicas, pneus, ferramentas e telas da empresa aberta,
+e a ação "Registrar manutenção". Na busca, **?** mostra todos os atalhos: **/** vai para
+a busca da tela, **N** abre o cadastro novo da tela (manutenção, ativo, pneu, ferramenta),
 **Ctrl+B** recolhe o menu e **Esc** fecha janelas.
 
 ### Datas comemorativas
@@ -228,6 +237,28 @@ responsável e o botão **Dar baixa**. No celular as colunas ficam empilhadas,
 Atrasadas primeiro; em tablet ou com o menu aberto, o quadro rola para o lado.
 O alternador **Quadro/Lista** fica lembrado no aparelho.
 
+### Inventário de ferramentas
+
+Em **Ferramentas** (grupo Operação do menu), o proprietário ou gestor cadastra,
+edita e exclui as ferramentas da oficina. **Salvar e cadastrar outra** mantém a
+janela aberta, já com a mesma localização, para lançar a oficina inteira de uma
+vez.
+
+- **Código**: número do item (0001, 0002...), dado pelo sistema no cadastro.
+  Não muda e não é usado de novo depois de uma exclusão, para o papel assinado
+  no ano passado continuar apontando para a ferramenta certa.
+- **Patrimônio**: o número da plaqueta ou etiqueta da empresa. É opcional e não
+  se repete.
+- **Estado de conservação**: Novo, Bom, Regular, Ruim ou Inservível.
+
+**Gerar PDF** monta o documento em A4 com a lista inteira: identificação da
+empresa (nome, CNPJ, telefone e endereço vêm de Configurações), data de
+emissão, responsável pela oficina, tabela com código, descrição, quantidade e
+estado, observações e a declaração de conferência. No fim, **nome, data e
+assinatura saem em branco**, com espaço para preencher à caneta. Qualquer
+pessoa da equipe gera o PDF; o nome do responsável fica guardado para o próximo
+quando quem gera é proprietário ou gestor.
+
 ### Assistente de IA
 
 A tela **Assistente** (grupo Análise do menu) é um chat em que qualquer pessoa
@@ -239,7 +270,7 @@ console (sem chave, a tela avisa que ainda não está disponível).
 O modelo não fala com o banco: ele pede uma consulta (tabela, colunas,
 filtros) e o servidor executa **com o login de quem perguntou**, sempre na
 empresa aberta. Ele enxerga ativos, categorias, planos, manutenções, anexos
-(só o nome), pneus e movimentações, e **não grava nada**. A conversa fica só
+(só o nome), pneus, movimentações e ferramentas, e **não grava nada**. A conversa fica só
 na aba do navegador (sair para outra tela e voltar não a perde; fechar a aba,
 sim), separada por empresa.
 
@@ -465,8 +496,8 @@ quantos registros vão sair e pede para digitar APAGAR.
 
 ```
 app/
-  (app)/            telas internas (dashboard, ativos, manutenções, calendário, estoque, relatórios,
-                    assistente, assinatura, equipe, configurações)
+  (app)/            telas internas (dashboard, ativos, manutenções, calendário, estoque, ferramentas,
+                    relatórios, assistente, assinatura, equipe, configurações)
   admin/            console do superadmin (usuários, clientes e uso, assinaturas, integrações e versão)
   api/arquivos/     envio e leitura de fotos/anexos (links assinados)
   api/exportar/     CSV do histórico de manutenções

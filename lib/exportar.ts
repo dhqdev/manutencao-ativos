@@ -1,6 +1,13 @@
 import { paraCsv } from "@/lib/csv";
-import { SITUACAO_PLANO, TIPOS_MANUTENCAO, dataBR, descreverPeriodicidade } from "@/lib/format";
-import type { Manutencao, PlanoStatus } from "@/lib/types";
+import {
+  ESTADO_FERRAMENTA,
+  SITUACAO_PLANO,
+  TIPOS_MANUTENCAO,
+  codigoFerramenta,
+  dataBR,
+  descreverPeriodicidade,
+} from "@/lib/format";
+import type { Ferramenta, Manutencao, PlanoStatus } from "@/lib/types";
 
 /** Colunas das planilhas exportadas pelas listas (a tela e /api/exportar usam as mesmas). */
 
@@ -55,6 +62,22 @@ export function csvPlanos(lista: PlanoStatus[]): string {
       p.ultima_data ? dataBR(p.ultima_data) : null,
       p.responsavel,
       p.custo_estimado ? Number(p.custo_estimado) : null,
+    ]),
+  );
+}
+
+export function csvFerramentas(lista: Ferramenta[]): string {
+  return paraCsv(
+    ["Código", "Ferramenta", "Patrimônio", "Marca / modelo", "Quantidade", "Estado de conservação", "Localização", "Observações"],
+    lista.map((f) => [
+      codigoFerramenta(f.codigo),
+      f.nome,
+      f.patrimonio,
+      f.marca_modelo,
+      Number(f.quantidade),
+      ESTADO_FERRAMENTA[f.estado]?.label ?? f.estado,
+      f.localizacao,
+      f.observacoes,
     ]),
   );
 }

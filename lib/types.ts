@@ -11,6 +11,8 @@ export type Organizacao = {
   telefone: string | null;
   endereco: string | null;
   logo_url: string | null;
+  /** Nome impresso no inventário de ferramentas. Ausente em banco que ainda não rodou o migrador. */
+  responsavel_oficina?: string | null;
   created_at: string;
 };
 
@@ -231,4 +233,21 @@ export type PneusDoRelatorio = {
   recapagem: number;
   valorEstoque: number;
   sulcoBaixo: PneuResumo[];
+};
+
+export type EstadoFerramenta = "novo" | "bom" | "regular" | "ruim" | "inservivel";
+
+export type Ferramenta = {
+  id: string;
+  org_id: string;
+  /** Nº do item no inventário: quem dá é o banco, um por empresa, e ele não muda nem volta. */
+  codigo: number;
+  nome: string;
+  patrimonio: string | null;
+  quantidade: number;
+  marca_modelo: string | null;
+  estado: EstadoFerramenta;
+  localizacao: string | null;
+  observacoes: string | null;
+  created_at: string;
 };

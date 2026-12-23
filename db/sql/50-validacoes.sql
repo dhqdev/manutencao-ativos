@@ -58,5 +58,8 @@ begin
   perform pg_temp.trava('pneus', 'pneus_recapagens_nao_negativas', 'recapagens >= 0');
   perform pg_temp.trava('pneu_movimentacoes', 'pneu_mov_horimetro_nao_negativo', 'horimetro is null or horimetro >= 0');
   perform pg_temp.trava('pneu_movimentacoes', 'pneu_mov_sulco_nao_negativo', 'sulco_mm is null or sulco_mm >= 0');
+
+  -- Ferramentas: item de inventário tem pelo menos uma unidade.
+  perform pg_temp.trava('ferramentas', 'ferramentas_quantidade_positiva', 'quantidade >= 1');
 end;
 $$;

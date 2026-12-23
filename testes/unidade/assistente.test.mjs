@@ -31,6 +31,13 @@ test("colunas fora da lista são recusadas (caminho de anexo, ids de usuário)",
   assert.ok(!("path" in TABELAS.anexos.colunas));
 });
 
+test("inventário de ferramentas é consultável, sem expor a empresa", () => {
+  const c = validarConsulta({ tabela: "inventario_ferramentas", colunas: ["nome", "localizacao"] });
+  assert.equal(c.origem, "ferramentas");
+  assert.match(erro(() => validarConsulta({ tabela: "inventario_ferramentas", colunas: ["org_id"] })), /não existe/);
+  assert.equal(validarAgregacao({ tabela: "inventario_ferramentas", agrupar_por: "estado", somar: "quantidade" }).somar, "quantidade");
+});
+
 test("limite fica entre 1 e o máximo, e ordem padrão vale sem pedido", () => {
   assert.equal(validarConsulta({ tabela: "ativos", limite: 10_000 }).limite, LIMITE_LINHAS);
   assert.equal(validarConsulta({ tabela: "ativos", limite: -3 }).limite, 1);

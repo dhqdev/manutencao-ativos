@@ -13,11 +13,13 @@ import {
   Package,
   Plus,
   Search,
+  Toolbox,
 } from "lucide-react";
 import { cn } from "@/components/ui";
 import { buscarNoSistema, type ResultadoBusca } from "@/lib/actions/busca";
 import { chamarAcao } from "@/lib/acao-cliente";
-import { dataBR } from "@/lib/format";
+import { codigoFerramenta, dataBR } from "@/lib/format";
+import { detalhesFerramenta } from "@/lib/inventario-dados";
 
 type Destino = { href: string; rotulo: string; Icone: LucideIcon };
 
@@ -39,7 +41,7 @@ export function abrirBuscaGlobal() {
 export const ATALHOS: { teclas: string; o_que: string }[] = [
   { teclas: "Ctrl K", o_que: "Abrir esta busca" },
   { teclas: "/", o_que: "Ir para a busca da tela" },
-  { teclas: "N", o_que: "Novo registro na tela (manutenção, ativo, pneu)" },
+  { teclas: "N", o_que: "Novo registro na tela (manutenção, ativo, pneu, ferramenta)" },
   { teclas: "Ctrl B", o_que: "Recolher ou abrir o menu lateral" },
   { teclas: "?", o_que: "Ver os atalhos" },
   { teclas: "Esc", o_que: "Fechar janelas" },
@@ -58,8 +60,8 @@ function modalAberto() {
 
 /**
  * Busca global (Ctrl+K / ⌘K) e atalhos de teclado do sistema. Procura ativos,
- * manutenções, periódicas e pneus da empresa aberta e leva às telas e ações
- * mais usadas sem tirar a mão do teclado.
+ * manutenções, periódicas, pneus e ferramentas da empresa aberta e leva às
+ * telas e ações mais usadas sem tirar a mão do teclado.
  */
 export function BuscaGlobal({ destinos, podeRegistrar }: { destinos: Destino[]; podeRegistrar: boolean }) {
   const router = useRouter();
@@ -225,6 +227,16 @@ export function BuscaGlobal({ destinos, podeRegistrar }: { destinos: Destino[]; 
           detalhe: [n.marca, n.modelo].filter(Boolean).join(" "),
           Icone: CircleDot,
           executar: ir(`/estoque?q=${encodeURIComponent(n.numero_fogo)}`),
+        });
+      }
+      for (const f of resultado.ferramentas) {
+        saida.push({
+          id: `f-${f.id}`,
+          grupo: "Ferramentas",
+          titulo: f.nome,
+          detalhe: [codigoFerramenta(f.codigo), detalhesFerramenta(f)].filter(Boolean).join(" · "),
+          Icone: Toolbox,
+          executar: ir(`/ferramentas?q=${codigoFerramenta(f.codigo)}`),
         });
       }
     }

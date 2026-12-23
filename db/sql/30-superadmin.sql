@@ -442,6 +442,7 @@ $$;
 do $$
 declare
   v record;
+  v_tem_ferramentas boolean;
 begin
   for v in
     select m.org_id, m.user_id
@@ -449,9 +450,18 @@ begin
       join auth.users u on u.id = m.user_id
      where u.superadmin
   loop
+    -- Consulta dinâmica: a tabela é de 40-ferramentas.sql, que roda depois
+    -- deste arquivo (no primeiro deploy ela ainda não existe).
+    v_tem_ferramentas := false;
+    if to_regclass('public.ferramentas') is not null then
+      execute 'select exists (select 1 from public.ferramentas where org_id = $1)'
+        into v_tem_ferramentas using v.org_id;
+    end if;
+
     if exists (select 1 from public.org_membros where org_id = v.org_id and user_id <> v.user_id) then
       perform public.admin_remover_membro(v.org_id, v.user_id);
-    elsif not exists (select 1 from public.ativos where org_id = v.org_id)
+    elsif not v_tem_ferramentas
+      and not exists (select 1 from public.ativos where org_id = v.org_id)
       and not exists (select 1 from public.manutencoes where org_id = v.org_id)
       and not exists (select 1 from public.pneus where org_id = v.org_id) then
       delete from public.organizacoes where id = v.org_id;

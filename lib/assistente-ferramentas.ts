@@ -165,6 +165,24 @@ export const TABELAS: Record<string, Tabela> = {
     },
     ordem: { coluna: "data", crescente: false },
   },
+  inventario_ferramentas: {
+    origem: "ferramentas",
+    descricao:
+      "Inventário de ferramentas da oficina (chaves, torquímetros, macacos...). Cada linha é um item; some `quantidade` para o total de unidades.",
+    colunas: {
+      id: "uuid",
+      codigo: "inteiro (nº do item no inventário)",
+      nome: "texto",
+      patrimonio: "texto (plaqueta ou etiqueta)",
+      quantidade: "inteiro",
+      marca_modelo: "texto",
+      estado: "novo | bom | regular | ruim | inservivel (estado de conservação)",
+      localizacao: "texto, ex.: Armário 2",
+      observacoes: "texto",
+      created_at: "data e hora do cadastro",
+    },
+    ordem: { coluna: "nome", crescente: true },
+  },
 };
 
 export const OPERADORES = ["eq", "neq", "gt", "gte", "lt", "lte", "ilike", "in", "is_null", "not_null"] as const;

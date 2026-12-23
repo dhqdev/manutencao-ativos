@@ -208,6 +208,12 @@ export async function salvarAlgo(fd: FormData): Promise<Resultado> {
   - `60-equipe.sql` `equipe_acessos()`: último acesso e sessões abertas da
     equipe (dados de `auth.*` que o PostgREST não expõe)
   - `70-integracoes.sql` `sistema_credenciais` (chaves do console)
+  - `40-ferramentas.sql` inventário de ferramentas da oficina: `ferramentas`
+    (escrita só de proprietário/gestor) e `organizacoes.responsavel_oficina`.
+    O `codigo` do item é dado pelo gatilho `numerar_ferramenta`, a partir do
+    contador `sistema_ferramentas_codigo` (um por empresa): não muda e não é
+    reusado depois de uma exclusão, porque está no papel que alguém assinou.
+    O app nunca manda o código.
   - `45-desempenho.sql` índices compostos (`org_id` + data) e as funções de
     leitura que somam/paginam no banco: `dashboard_gastos`,
     `resumo_ativos_categoria`, `historico_manutencoes` (filtros + ordem +
@@ -409,7 +415,7 @@ export async function salvarAlgo(fd: FormData): Promise<Resultado> {
   `busca_global` no banco); `/` foca o campo com `data-busca` da tela; `N`
   clica no botão com `data-atalho-novo` (o principal de novo cadastro: já
   está em `DialogoManutencao` com `atalhoNovo`, `DialogoAtivo`,
-  `DialogoPneu`). Tela nova com busca ou cadastro: ponha esses atributos.
+  `DialogoPneu`, `DialogoFerramenta`). Tela nova com busca ou cadastro: ponha esses atributos.
   A lista de atalhos fica em `ATALHOS` (o `?` mostra). No celular,
   `BarraAcoesCelular` usa os mesmos atributos para a barrinha "Filtros / Novo".
 - **Movimento sóbrio**: nada de número contando, entrada em cascata ou
@@ -420,7 +426,17 @@ export async function salvarAlgo(fd: FormData): Promise<Resultado> {
   Configurações → Aparência.
 - Biblioteca pesada só no clique: o jsPDF (`lib/relatorio-pdf.ts`) é
   carregado por `import()` em `components/relatorios/gerador.tsx`; cálculos e
-  textos do relatório ficam em `lib/relatorio-dados.ts`, sem o jsPDF.
+  textos do relatório ficam em `lib/relatorio-dados.ts`, sem o jsPDF. O
+  inventário de ferramentas segue o mesmo corte (`lib/inventario-pdf.ts` e
+  `lib/inventario-dados.ts`), carregado ao abrir a janela: com espera entre o
+  clique e o `window.open`, o navegador bloqueia a aba como pop-up.
+- Documento para imprimir e assinar (inventário de ferramentas, pedido do
+  cliente em 23/12/2026): A4, fundo branco, sem faixa colorida; nome, data e
+  assinatura do fecho saem **em branco**, com espaço para letra de mão, e o
+  fecho nunca se divide entre duas folhas. Os dados são lidos no servidor na
+  hora de gerar, nunca da lista que está na tela. Texto digitado passa por
+  `textoPdf()`: a fonte padrão do PDF só conhece o Windows-1252 e um ⅜ ou ″
+  estragaria a linha inteira.
 - Fronteiras de erro: `app/(app)/error.tsx` (mantém o menu), `app/error.tsx`
   e `app/global-error.tsx`, todas com `ErroTela` (`components/erro-tela.tsx`).
   No Next 16 a prop é `retry` (não `reset`).

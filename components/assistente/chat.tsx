@@ -164,7 +164,7 @@ export function ChatAssistente({ nome, orgId }: { nome: string | null; orgId: st
               {nome ? `Olá, ${nome}.` : "Olá."} Em que posso ajudar?
             </h2>
             <p className="mt-1.5 max-w-md text-sm text-slate-500">
-              Pergunte sobre ativos, manutenções, planos e pneus. Eu consulto os dados da empresa para responder.
+              Pergunte sobre ativos, manutenções, planos, pneus e ferramentas. Eu consulto os dados da empresa para responder.
             </p>
             <div className="mt-5 grid w-full gap-2 sm:mt-7 sm:grid-cols-2">
               {SUGESTOES.map(({ Icone, texto: s }) => (

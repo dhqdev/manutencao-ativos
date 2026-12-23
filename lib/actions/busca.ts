@@ -9,9 +9,17 @@ export type ResultadoBusca = {
   manutencoes: { id: string; ativo_id: string; descricao: string; data_manutencao: string; ativo_nome: string }[];
   planos: { id: string; ativo_id: string; tipo: string; situacao: string; ativo_nome: string }[];
   pneus: { id: string; numero_fogo: string; marca: string; modelo: string | null; status: string }[];
+  ferramentas: {
+    id: string;
+    codigo: number;
+    nome: string;
+    patrimonio: string | null;
+    marca_modelo: string | null;
+    localizacao: string | null;
+  }[];
 };
 
-const VAZIO: ResultadoBusca = { ativos: [], manutencoes: [], planos: [], pneus: [] };
+const VAZIO: ResultadoBusca = { ativos: [], manutencoes: [], planos: [], pneus: [], ferramentas: [] };
 
 /**
  * Busca global (Ctrl+K). Só leitura, na empresa aberta, com o JWT de quem

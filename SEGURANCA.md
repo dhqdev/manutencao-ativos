@@ -103,6 +103,7 @@ checavam se a pessoa era membro. Corrigido na migração v2 (hoje em `db/sql/10-
 | Ver tudo | ✓ | ✓ | ✓ |
 | Registrar manutenção e anexos, movimentar pneus | ✓ | ✓ | — |
 | Categorias, ativos, periódicas, cadastro de pneus | ✓ | — | — |
+| Cadastro de ferramentas (ver a lista e gerar o PDF é de todos) | ✓ | — | — |
 | Excluir manutenções / limpar histórico | ✓ | — | — |
 | Dados da empresa, WhatsApp, equipe | ✓ | — | — |
 

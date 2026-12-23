@@ -1,5 +1,6 @@
 import type {
   CondicaoPneu,
+  EstadoFerramenta,
   SituacaoPlano,
   StatusAtivo,
   StatusPneu,
@@ -180,3 +181,15 @@ export const TIPOS_MOV_PNEU: Record<TipoMovPneu, string> = {
 
 /** Abaixo disto o pneu merece atenção. O mínimo legal no Brasil é 1,6 mm. */
 export const SULCO_ALERTA_MM = 3;
+
+/** Estado de conservação das ferramentas, do melhor para o pior. */
+export const ESTADO_FERRAMENTA: Record<EstadoFerramenta, { label: string; classe: string }> = {
+  novo: { label: "Novo", classe: "bg-marca-50 text-marca-700 ring-marca-600/20" },
+  bom: { label: "Bom", classe: "bg-emerald-50 text-emerald-700 ring-emerald-600/20" },
+  regular: { label: "Regular", classe: "bg-amber-50 text-amber-700 ring-amber-600/20" },
+  ruim: { label: "Ruim", classe: "bg-red-50 text-red-700 ring-red-600/20" },
+  inservivel: { label: "Inservível", classe: "bg-slate-100 text-slate-500 ring-slate-500/20" },
+};
+
+/** Código da ferramenta como sai na tela, na planilha e no documento: "0012". */
+export const codigoFerramenta = (codigo: number) => String(codigo).padStart(4, "0");

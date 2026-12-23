@@ -1,7 +1,7 @@
 // Teste ponta a ponta num Chromium de verdade, contra a stack no ar.
 //   BASE_URL=https://manutencao.localhost node e2e.mjs
 // Em caso de falha, salva print e HTML em testes/resultados/.
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE_URL ?? "https://manutencao.localhost";
@@ -249,6 +249,70 @@ await passo("calendário e estoque abrem", async () => {
   }
 });
 
+await passo("ferramentas: cadastra em sequência, edita, busca e exclui", async () => {
+  await page.goto("/ferramentas");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Cadastrar primeira ferramenta" }).click();
+  const dialogo = page.getByRole("dialog");
+  const salvar = dialogo.getByRole("button", { name: "Cadastrar ferramenta", exact: true });
+  await dialogo.locator('input[name="nome"]').pressSequentially("Torquímetro E2E");
+  await dialogo.locator('input[name="patrimonio"]').pressSequentially("OF-E2E");
+  await dialogo.locator('input[name="localizacao"]').pressSequentially("Armário E2E");
+  await dialogo.getByRole("button", { name: "Salvar e cadastrar outra" }).click();
+  // A tela vazia some por baixo, mas a janela fica para a próxima ferramenta.
+  await dialogo.getByText("Torquímetro E2E entrou no inventário com o código 0001.").waitFor();
+  await dialogo.locator('input[name="nome"]').pressSequentially("Descarte E2E");
+  const local = await dialogo.locator('input[name="localizacao"]').inputValue();
+  verdade(local === "Armário E2E", `a localização não ficou para a próxima: "${local}"`);
+
+  // Patrimônio repetido é recusado sem apagar o que foi digitado.
+  await dialogo.locator('input[name="patrimonio"]').pressSequentially("of-e2e");
+  await salvar.click();
+  await dialogo.getByText("Já existe uma ferramenta com esse patrimônio.").waitFor();
+  const nome = await dialogo.locator('input[name="nome"]').inputValue();
+  verdade(nome === "Descarte E2E", `o formulário se limpou depois do erro (nome: "${nome}")`);
+  await dialogo.locator('input[name="patrimonio"]').fill("");
+  await salvar.click();
+  await dialogo.waitFor({ state: "detached" });
+
+  const linha = (texto) => page.locator("table.tabela-erp tbody tr", { hasText: texto });
+  await linha("Torquímetro E2E").getByRole("button", { name: "Editar ferramenta" }).click();
+  await dialogo.locator('input[name="quantidade"]').fill("3");
+  await dialogo.locator('select[name="estado"]').selectOption("regular");
+  await dialogo.locator('button[type="submit"]').click();
+  await dialogo.waitFor({ state: "detached" });
+  await linha("Torquímetro E2E").getByText("Regular", { exact: true }).waitFor();
+
+  await page.locator("[data-busca]").fill("descarte");
+  await linha("Torquímetro E2E").waitFor({ state: "detached" });
+  await linha("Descarte E2E").getByRole("button", { name: "Excluir ferramenta" }).click();
+  await dialogo.getByRole("button", { name: "Excluir", exact: true }).click();
+  await page.getByText("Nenhuma ferramenta com esses filtros.").waitFor();
+  await page.getByRole("button", { name: "Limpar filtros" }).click();
+  await linha("Torquímetro E2E").waitFor();
+});
+
+await passo("ferramentas: inventário em PDF, com o responsável guardado para o próximo", async () => {
+  await page.goto("/ferramentas");
+  await page.waitForLoadState("networkidle");
+  const dialogo = page.getByRole("dialog");
+  const responsavel = dialogo.locator('input[name="responsavel"]');
+  await page.getByRole("button", { name: "Gerar PDF" }).click();
+  await dialogo.getByText("1 item · 3 unidades").waitFor();
+  await responsavel.pressSequentially("Responsável E2E");
+  const [arquivo] = await Promise.all([
+    page.waitForEvent("download"),
+    dialogo.getByRole("button", { name: "Baixar PDF" }).click(),
+  ]);
+  verdade(/^inventario-ferramentas-oficina-e2e-[\d-]+\.pdf$/.test(arquivo.suggestedFilename()), arquivo.suggestedFilename());
+  const conteudo = await readFile(await arquivo.path());
+  verdade(conteudo.subarray(0, 5).toString() === "%PDF-", "o arquivo baixado não é um PDF");
+  await dialogo.waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "Gerar PDF" }).click();
+  await responsavel.waitFor();
+  verdade((await responsavel.inputValue()) === "Responsável E2E", "o nome do responsável não ficou guardado");
+});
+
 await passo("gestor cria acesso para um técnico", async () => {
   await page.goto("/equipe");
   await page.getByRole("button", { name: "Nova pessoa" }).click();
@@ -307,6 +371,15 @@ await passo("técnico entra e vê a manutenção da empresa", async () => {
   await page.getByText("Troca de óleo E2E").first().waitFor();
 });
 
+await passo("técnico vê as ferramentas e gera o PDF, mas não cadastra nem exclui", async () => {
+  await page.goto("/ferramentas");
+  await page.locator("table.tabela-erp").getByText("Torquímetro E2E").waitFor();
+  await page.getByRole("button", { name: "Gerar PDF" }).waitFor();
+  for (const nome of ["Nova ferramenta", "Editar ferramenta", "Excluir ferramenta"]) {
+    verdade((await page.getByRole("button", { name: nome }).count()) === 0, `técnico vê o botão "${nome}"`);
+  }
+});
+
 await passo("trocar a senha pede a atual; /nova-senha sem o link do e-mail não abre", async () => {
   await page.goto("/nova-senha");
   await page.waitForURL("**/configuracoes");
@@ -334,6 +407,9 @@ await passo("outra empresa não enxerga os dados da primeira", async () => {
   await page.waitForURL("**/dashboard");
   await page.goto("/manutencoes");
   verdade((await page.getByText("Troca de óleo E2E").count()) === 0, "vazou manutenção de outra empresa!");
+  await page.goto("/ferramentas");
+  await page.getByText("Nenhuma ferramenta cadastrada").waitFor();
+  verdade((await page.getByText("Torquímetro E2E").count()) === 0, "vazou ferramenta de outra empresa!");
 });
 
 await passo("usuário comum não vê o console do superadmin", async () => {
